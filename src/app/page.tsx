@@ -115,9 +115,11 @@ const TAROT_CARDS_DATA: TarotCardItem[] = [
 ];
 
 function useVisitorTracker() {
-  const [visitInfo, setVisitInfo] = useState<{ count: number; message: string }>({
-    count: 1,
-    message: '첫 방문을 환영해요! 기질 도감을 열어보세요',
+  // ready: 방문 카운트가 확정됐는지 여부. 확정 전에는 배너 문구를 그리지 않아
+  // 초기값('첫 방문…')이 잠깐 보이거나 남는 플래시를 막는다.
+  const [visitInfo, setVisitInfo] = useState<{ count: number; ready: boolean }>({
+    count: 0,
+    ready: false,
   });
 
   useEffect(() => {
@@ -133,16 +135,10 @@ function useVisitorTracker() {
         localStorage.setItem('last_visit_date', todayStr);
       }
 
-      let msg = '첫 방문을 환영해요! 기질 도감을 열어보세요';
-      if (currentCount === 2) {
-        msg = '다시 만나서 반가워요! 오늘도 힘내요 (2번째 방문)';
-      } else if (currentCount >= 3) {
-        msg = `벌써 ${currentCount}번째 함께하고 계시네요! 완벽한 하루 되세요`;
-      }
-
-      setVisitInfo({ count: currentCount, message: msg });
+      setVisitInfo({ count: currentCount, ready: true });
     } catch (e) {
       console.error('방문 트래커 로드 실패', e);
+      setVisitInfo({ count: 1, ready: true });
     }
   }, []);
 
@@ -2373,6 +2369,20 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // 아이 정보 수정: 활성 프로필을 폼에 채우고 activeProfileId를 유지한 채 폼으로 이동한다.
+  // handleSubmit이 activeProfileId 기준으로 upsert하므로, 제출 시 새 프로필이 생기지 않고 기존 정보가 덮어써진다.
+  const handleEditChild = () => {
+    const target =
+      profiles.find((p) => p.id === activeProfileId) ?? profiles[profiles.length - 1];
+    if (!target) return;
+    setActiveProfileId(target.id);
+    applyProfileToState(target);
+    setErrors({});
+    setViewMode('form');
+    setStep('form');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleDeleteChild = (idToDelete: string, e: React.MouseEvent) => {
     e.stopPropagation();
     const updated = profiles.filter((p) => p.id !== idToDelete);
@@ -2936,6 +2946,26 @@ export default function Home() {
     );
   }
 
+  // 아이 정보 수정 모드 판정: 활성 프로필이 실재하는 상태로 폼이 열린 경우.
+  // 신규 등록(handleAddNewChild)은 activeProfileId를 해제하므로 이 조건에 걸리지 않는다.
+  const editingProfile =
+    activeProfileId !== null ? profiles.find((p) => p.id === activeProfileId) ?? null : null;
+  const isEditMode = editingProfile !== null;
+
+  // 환영 배너 문구: 방문 일수 + 아이 등록 여부로 분기한다.
+  // 등록된 아이가 있으면 방문 1일차여도 '첫 방문' 문구를 쓰지 않고 재방문 문구로 보여준다
+  // (횟수 표기는 실제 카운트와 어긋나지 않게 1일차에는 넣지 않는다).
+  // 미등록 사용자의 기존 1·2·3회+ 문구는 그대로 유지한다.
+  const hasRegisteredBaby = profiles.length > 0;
+  let bannerMessage = '첫 방문을 환영해요! 기질 도감을 열어보세요';
+  if (visitor.count >= 3) {
+    bannerMessage = `벌써 ${visitor.count}번째 함께하고 계시네요! 완벽한 하루 되세요`;
+  } else if (visitor.count === 2) {
+    bannerMessage = '다시 만나서 반가워요! 오늘도 힘내요 (2번째 방문)';
+  } else if (hasRegisteredBaby) {
+    bannerMessage = '다시 만나서 반가워요! 오늘도 힘내요';
+  }
+
   // 홈의 "지난 결과 이어보기" 카드용: 마지막으로 본 아이 + 도약 상태
   const lastProfile =
     profiles.find((p) => p.id === activeProfileId) ?? profiles[profiles.length - 1];
@@ -3035,7 +3065,9 @@ export default function Home() {
         <div className="flex justify-center my-3 animate-fadeIn">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-50 border border-slate-200/80 text-xs font-medium text-slate-600 shadow-2xs">
             <span>💌</span>
-            <span className="break-keep whitespace-nowrap">{glueBannerText(visitor.message)}</span>
+            <span className="break-keep whitespace-nowrap">
+              {visitor.ready ? glueBannerText(bannerMessage) : ' '}
+            </span>
           </div>
         </div>
 
@@ -3314,8 +3346,16 @@ export default function Home() {
                   >
                     <span>←</span> 전체 메뉴로 돌아가기
                   </button>
-                  <span className="text-xs sm:text-sm font-extrabold text-slate-800">아이 정보 입력</span>
+                  <span className="text-xs sm:text-sm font-extrabold text-slate-800">
+                    {isEditMode ? '아이 정보 수정' : '아이 정보 입력'}
+                  </span>
                 </div>
+
+                {isEditMode && editingProfile && (
+                  <div className="bg-amber-50 border border-amber-200/80 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold text-amber-800 break-keep">
+                    ✏️ <b>{editingProfile.name}</b>의 정보를 수정 중이에요. 저장하면 새 아이로 추가되지 않고 기존 정보가 업데이트돼요.
+                  </div>
+                )}
 
                 <div className="mb-4 bg-slate-900 text-white p-5 rounded-2xl shadow-sm relative overflow-hidden flex items-center justify-between">
                   <div className="space-y-1.5 relative z-10 break-keep">
@@ -3461,7 +3501,7 @@ export default function Home() {
                       onClick={() => trackEvent('click_submit_form', 'Engagement', '기질카드 생성하기')}
                       className="btn-jelly w-full py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-sm shadow-sm active:scale-[0.98] transition-all flex items-center justify-center space-x-2 break-keep"
                     >
-                      <span>✨ 우리 아이 기질카드 뽑아보기</span>
+                      <span>{isEditMode ? '✅ 수정 완료' : '✨ 우리 아이 기질카드 뽑아보기'}</span>
                     </button>
                   </div>
                 </form>
@@ -3485,16 +3525,23 @@ export default function Home() {
                     >
                       <span>←</span> 전체 메뉴
                     </button>
-                    <button
-                      type="button"
-                      onClick={handleAddNewChild}
-                      className="text-xs sm:text-sm font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
-                    >
-                      <span>+</span> 다른 아이 추가
-                    </button>
-                  </div>
-
-                  {profiles.length > 0 && (
+                    <div className="flex items-center gap-3.5">
+                      <button
+                        type="button"
+                        onClick={handleEditChild}
+                        className="text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1 py-1"
+                      >
+                        <span>✏️</span> 정보 수정
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleAddNewChild}
+                        className="text-xs sm:text-sm font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
+                      >
+                        <span>+</span> 다른 아이 추가
+                      </button>
+                    </div>
+                  </div>                  {profiles.length > 0 && (
                     <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
                       <span className="text-xs font-bold text-slate-400 whitespace-nowrap mr-1">
                         등록된 아이:
