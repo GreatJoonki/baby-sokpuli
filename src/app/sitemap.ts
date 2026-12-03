@@ -87,6 +87,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'yearly',
       priority: 0.5,
     },
+    // 서비스 소개
+    {
+      url: `${baseUrl}/about`,
+      lastModified,
+      changeFrequency: 'yearly',
+      priority: 0.5,
+    },
     // 15개 상세 백서 페이지 전체 포함
     ...guideDetailUrls,
     ...wonderWeeksDetailUrls,

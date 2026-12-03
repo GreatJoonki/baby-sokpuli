@@ -237,7 +237,11 @@ export default function HomePage() {
             </p>
             <p className="text-sm text-slate-500 leading-relaxed">
               아기속풀이 PRO의 모든 분석은 재미와 참고를 위한 콘텐츠이며, 의학적 진단이나 전문 상담을 대신하지
-              않습니다. 개인정보 처리에 대한 자세한 내용은{' '}
+              않습니다. 서비스에 대한 자세한 소개는{' '}
+              <Link href="/about" className="font-bold text-slate-600 underline underline-offset-4">
+                서비스 소개
+              </Link>
+              에서, 개인정보 처리에 대한 자세한 내용은{' '}
               <Link href="/privacy" className="font-bold text-slate-600 underline underline-offset-4">
                 개인정보처리방침
               </Link>
