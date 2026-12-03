@@ -2,31 +2,36 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
-import { ELEMENT_GUIDES } from '@/data/guideContent';
+import { ELEMENT_GUIDES, GUIDE_ARTICLES, ALL_GUIDES } from '@/data/guideContent';
 
 interface Props {
   params: Promise<{ element: string }>;
 }
 
 export async function generateStaticParams() {
-  return Object.keys(ELEMENT_GUIDES).map((slug) => ({ element: slug }));
+  return Object.keys(ALL_GUIDES).map((slug) => ({ element: slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { element } = await params;
-  const guide = ELEMENT_GUIDES[element];
+  const guide = ALL_GUIDES[element];
   if (!guide) return { title: '가이드를 찾을 수 없습니다' };
+
+  const description =
+    guide.kind === 'article'
+      ? `${guide.subTitle} - 아기속풀이 육아 가이드`
+      : `${guide.subTitle} - 사주 오행 기질별 맞춤 수면 솔루션 및 양육 가이드`;
 
   return {
     title: `${guide.title} | 아기속풀이 육아 백과`,
-    description: `${guide.subTitle} - 사주 오행 기질별 맞춤 수면 솔루션 및 양육 가이드`,
+    description,
     keywords: guide.keywords.join(', '),
     alternates: {
       canonical: `/guide/${element}`,
     },
     openGraph: {
       title: `${guide.title} | 아기속풀이 육아 백과`,
-      description: `${guide.subTitle} - 사주 오행 기질별 맞춤 수면 솔루션 및 양육 가이드`,
+      description,
       url: `https://baby-sokpuli.vercel.app/guide/${element}`,
       siteName: '아기속풀이 PRO',
       locale: 'ko_KR',
@@ -37,11 +42,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function GuidePage({ params }: Props) {
   const { element } = await params;
-  const guide = ELEMENT_GUIDES[element];
+  const guide = ALL_GUIDES[element];
 
   if (!guide) {
     notFound();
   }
+
+  const isArticle = guide.kind === 'article';
 
   return (
     <main className="min-h-screen bg-[#F8FAFC] app-bg py-10 px-4 sm:px-6">
@@ -56,7 +63,7 @@ export default async function GuidePage({ params }: Props) {
             <span>←</span> 홈으로 돌아가기
           </Link>
           <span className="text-xs font-semibold text-slate-500 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
-            육아 백과
+            {isArticle ? '육아 가이드' : '육아 백과'}
           </span>
         </div>
 
@@ -65,6 +72,7 @@ export default async function GuidePage({ params }: Props) {
           
           <header className="space-y-3 border-b border-slate-100 pb-6">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 text-slate-800 rounded-lg text-xs font-bold">
+              <span>{guide.icon}</span>
               <span>{guide.element}</span>
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 leading-tight break-keep">
@@ -75,68 +83,93 @@ export default async function GuidePage({ params }: Props) {
             </p>
           </header>
 
-          {/* 섹션 1: 타고난 기질 특징 */}
-          <section className="space-y-2.5">
-            <h2 className="text-base sm:text-lg font-black text-slate-900">
-              1. 타고난 본성과 기질적 행동 특성
-            </h2>
-            <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-normal break-keep bg-slate-50/80 p-5 rounded-2xl border border-slate-100">
-              {guide.temperament}
-            </p>
-          </section>
+          {isArticle ? (
+            <>
+              {/* 아티클 섹션 (4개 내외) */}
+              {guide.sections?.map((section) => (
+                <section key={section.heading} className="space-y-2.5">
+                  <h2 className="text-base sm:text-lg font-black text-slate-900">
+                    {section.heading}
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-normal break-keep bg-slate-50/80 p-5 rounded-2xl border border-slate-100">
+                    {section.body}
+                  </p>
+                </section>
+              ))}
 
-          {/* 섹션 2: 수면 퇴행 및 등센서 솔루션 */}
-          <section className="space-y-2.5">
-            <h2 className="text-base sm:text-lg font-black text-slate-900">
-              2. 수면 퇴행·등센서 맞춤 처방전
-            </h2>
-            <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-normal break-keep bg-slate-50/80 p-5 rounded-2xl border border-slate-100">
-              {guide.sleepSolution}
-            </p>
-          </section>
+              {/* 면책 문구 */}
+              {guide.disclaimer && (
+                <p className="text-xs text-slate-500 leading-relaxed bg-slate-50 p-4 rounded-2xl border border-slate-100 break-keep">
+                  {guide.disclaimer}
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              {/* 섹션 1: 타고난 기질 특징 */}
+              <section className="space-y-2.5">
+                <h2 className="text-base sm:text-lg font-black text-slate-900">
+                  1. 타고난 본성과 기질적 행동 특성
+                </h2>
+                <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-normal break-keep bg-slate-50/80 p-5 rounded-2xl border border-slate-100">
+                  {guide.temperament}
+                </p>
+              </section>
 
-          {/* 섹션 3: 실전 훈육 및 상호작용 */}
-          <section className="space-y-2.5">
-            <h2 className="text-base sm:text-lg font-black text-slate-900">
-              3. 부모를 위한 실전 양육 조언
-            </h2>
-            <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-normal break-keep bg-slate-50/80 p-5 rounded-2xl border border-slate-100">
-              {guide.parentingAdvice}
-            </p>
-          </section>
+              {/* 섹션 2: 수면 퇴행 및 등센서 솔루션 */}
+              <section className="space-y-2.5">
+                <h2 className="text-base sm:text-lg font-black text-slate-900">
+                  2. 수면 퇴행·등센서 맞춤 처방전
+                </h2>
+                <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-normal break-keep bg-slate-50/80 p-5 rounded-2xl border border-slate-100">
+                  {guide.sleepSolution}
+                </p>
+              </section>
 
-          {/* 섹션 4: 주의사항 */}
-          <section className="space-y-2.5">
-            <h2 className="text-base sm:text-lg font-black text-rose-800">
-              4. 양육 시 반드시 주의할 점
-            </h2>
-            <p className="text-sm sm:text-base text-rose-950 leading-relaxed font-normal break-keep bg-rose-50/60 p-5 rounded-2xl border border-rose-100">
-              {guide.caution}
-            </p>
-          </section>
+              {/* 섹션 3: 실전 훈육 및 상호작용 */}
+              <section className="space-y-2.5">
+                <h2 className="text-base sm:text-lg font-black text-slate-900">
+                  3. 부모를 위한 실전 양육 조언
+                </h2>
+                <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-normal break-keep bg-slate-50/80 p-5 rounded-2xl border border-slate-100">
+                  {guide.parentingAdvice}
+                </p>
+              </section>
 
-          {/* 섹션 5: 월령별 체크포인트 */}
-          {guide.monthlyCheckpoints && (
-            <section className="space-y-2.5">
-              <h2 className="text-base sm:text-lg font-black text-slate-900">
-                5. 월령별 체크포인트
-              </h2>
-              <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-normal break-keep bg-slate-50/80 p-5 rounded-2xl border border-slate-100">
-                {guide.monthlyCheckpoints}
-              </p>
-            </section>
-          )}
+              {/* 섹션 4: 주의사항 */}
+              <section className="space-y-2.5">
+                <h2 className="text-base sm:text-lg font-black text-rose-800">
+                  4. 양육 시 반드시 주의할 점
+                </h2>
+                <p className="text-sm sm:text-base text-rose-950 leading-relaxed font-normal break-keep bg-rose-50/60 p-5 rounded-2xl border border-rose-100">
+                  {guide.caution}
+                </p>
+              </section>
 
-          {/* 섹션 6: 자주 묻는 질문 */}
-          {guide.faq && (
-            <section className="space-y-2.5">
-              <h2 className="text-base sm:text-lg font-black text-slate-900">
-                6. 자주 묻는 질문
-              </h2>
-              <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-normal break-keep bg-slate-50/80 p-5 rounded-2xl border border-slate-100">
-                {guide.faq}
-              </p>
-            </section>
+              {/* 섹션 5: 월령별 체크포인트 */}
+              {guide.monthlyCheckpoints && (
+                <section className="space-y-2.5">
+                  <h2 className="text-base sm:text-lg font-black text-slate-900">
+                    5. 월령별 체크포인트
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-normal break-keep bg-slate-50/80 p-5 rounded-2xl border border-slate-100">
+                    {guide.monthlyCheckpoints}
+                  </p>
+                </section>
+              )}
+
+              {/* 섹션 6: 자주 묻는 질문 */}
+              {guide.faq && (
+                <section className="space-y-2.5">
+                  <h2 className="text-base sm:text-lg font-black text-slate-900">
+                    6. 자주 묻는 질문
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-normal break-keep bg-slate-50/80 p-5 rounded-2xl border border-slate-100">
+                    {guide.faq}
+                  </p>
+                </section>
+              )}
+            </>
           )}
 
           {/* 하단 태그 */}
@@ -151,28 +184,48 @@ export default async function GuidePage({ params }: Props) {
           {/* 인터랙티브 앱 연결 CTA (디자인 패턴 통일) */}
           <div className="pt-2">
             <Link
-              href="/"
+              href={isArticle && guide.ctaHref ? guide.ctaHref : '/'}
               className="w-full py-4 bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2"
             >
-              <span>우리 아기 생년월일로 사주 오행 기질 직접 분석하기</span>
+              <span>
+                {isArticle && guide.ctaLabel
+                  ? guide.ctaLabel
+                  : '우리 아기 생년월일로 사주 오행 기질 직접 분석하기'}
+              </span>
             </Link>
           </div>
 
         </article>
 
-        {/* 다른 기질 백서 탐색 링크 */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200 text-left space-y-3 shadow-2xs">
-          <span className="text-xs font-bold text-slate-500 block">다른 오행 기질 백서 둘러보기</span>
-          <div className="flex flex-wrap gap-2">
-            {Object.values(ELEMENT_GUIDES).map((g) => (
-              <Link
-                key={g.slug}
-                href={`/guide/${g.slug}`}
-                className="text-xs font-semibold px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl border border-slate-200 transition-colors"
-              >
-                {g.element.split(' ')[0]} 기질
-              </Link>
-            ))}
+        {/* 다른 백서·아티클 탐색 링크 */}
+        <div className="bg-white rounded-2xl p-5 border border-slate-200 text-left space-y-4 shadow-2xs">
+          <div className="space-y-3">
+            <span className="text-xs font-bold text-slate-500 block">다른 오행 기질 백서 둘러보기</span>
+            <div className="flex flex-wrap gap-2">
+              {Object.values(ELEMENT_GUIDES).map((g) => (
+                <Link
+                  key={g.slug}
+                  href={`/guide/${g.slug}`}
+                  className="text-xs font-semibold px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl border border-slate-200 transition-colors"
+                >
+                  {g.element.split(' ')[0]} 기질
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div className="space-y-3 border-t border-slate-100 pt-4">
+            <span className="text-xs font-bold text-slate-500 block">육아 가이드 아티클 더 보기</span>
+            <div className="flex flex-wrap gap-2">
+              {Object.values(GUIDE_ARTICLES).map((g) => (
+                <Link
+                  key={g.slug}
+                  href={`/guide/${g.slug}`}
+                  className="text-xs font-semibold px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl border border-slate-200 transition-colors"
+                >
+                  {g.icon} {g.title.split(':')[0]}
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
 
