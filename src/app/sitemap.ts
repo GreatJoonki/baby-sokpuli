@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next';
-import { ELEMENT_GUIDES } from '@/data/guideContent';
+import { ELEMENT_GUIDES, GUIDE_ARTICLES } from '@/data/guideContent';
 import { WONDER_WEEKS_GUIDES } from '@/data/wonderWeeksContent';
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -17,6 +17,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // 2. 원더윅스 10대 도약기 백서 10개 상세 페이지 동적 생성 (/wonder-weeks/1 등)
   const wonderWeeksDetailUrls: MetadataRoute.Sitemap = Object.keys(WONDER_WEEKS_GUIDES).map((leap) => ({
     url: `${baseUrl}/wonder-weeks/${leap}`,
+    lastModified,
+    changeFrequency: 'weekly',
+    priority: 0.9,
+  }));
+
+  // 3. 육아 가이드 아티클 8개 상세 페이지 동적 생성 (/guide/sleep-moro-reflex 등)
+  const guideArticleUrls: MetadataRoute.Sitemap = Object.keys(GUIDE_ARTICLES).map((slug) => ({
+    url: `${baseUrl}/guide/${slug}`,
     lastModified,
     changeFrequency: 'weekly',
     priority: 0.9,
@@ -97,5 +105,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // 15개 상세 백서 페이지 전체 포함
     ...guideDetailUrls,
     ...wonderWeeksDetailUrls,
+    // 육아 가이드 아티클 8개 포함
+    ...guideArticleUrls,
   ];
 }
