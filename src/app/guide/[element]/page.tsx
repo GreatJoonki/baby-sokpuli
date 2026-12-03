@@ -50,6 +50,11 @@ export default async function GuidePage({ params }: Props) {
 
   const isArticle = guide.kind === 'article';
 
+  // 다음 가이드 (읽기 흐름을 닫는 순차 동선)
+  const orderedSlugs = Object.keys(ALL_GUIDES);
+  const currentIdx = orderedSlugs.indexOf(element);
+  const nextGuide = ALL_GUIDES[orderedSlugs[(currentIdx + 1) % orderedSlugs.length]];
+
   return (
     <main className="min-h-screen bg-[#F8FAFC] app-bg py-10 px-4 sm:px-6">
       <div className="max-w-xl mx-auto space-y-6">
@@ -228,6 +233,20 @@ export default async function GuidePage({ params }: Props) {
             </div>
           </div>
         </div>
+
+        {/* 다음 가이드로 이어지는 CTA */}
+        {nextGuide && nextGuide.slug !== guide.slug && (
+          <Link
+            href={`/guide/${nextGuide.slug}`}
+            className="block bg-white rounded-2xl p-5 border border-slate-200 text-left shadow-2xs hover:border-slate-300 transition-colors"
+          >
+            <span className="text-xs font-bold text-slate-500 block mb-1.5">다음 가이드 읽기 →</span>
+            <span className="text-sm sm:text-base font-bold text-slate-800 break-keep leading-snug flex items-start gap-2">
+              <span>{nextGuide.icon}</span>
+              <span>{nextGuide.title}</span>
+            </span>
+          </Link>
+        )}
 
       </div>
     </main>
