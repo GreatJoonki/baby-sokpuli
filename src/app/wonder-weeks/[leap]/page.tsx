@@ -115,6 +115,30 @@ export default async function WonderWeekDetailPage({ params }: Props) {
             </p>
           </section>
 
+          {/* 섹션 5: 이 시기에 좋은 놀이 */}
+          {guide.goodPlay && (
+            <section className="space-y-2.5">
+              <h2 className="text-base sm:text-lg font-black text-slate-900">
+                5. 이 시기에 좋은 놀이
+              </h2>
+              <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-normal break-keep bg-slate-50/80 p-5 rounded-2xl border border-slate-100">
+                {guide.goodPlay}
+              </p>
+            </section>
+          )}
+
+          {/* 섹션 6: 병원에 가야 할 신호 */}
+          {guide.hospitalSignals && (
+            <section className="space-y-2.5">
+              <h2 className="text-base sm:text-lg font-black text-rose-800">
+                6. 병원에 가야 할 신호
+              </h2>
+              <p className="text-sm sm:text-base text-rose-950 leading-relaxed font-normal break-keep bg-rose-50/60 p-5 rounded-2xl border border-rose-100">
+                {guide.hospitalSignals}
+              </p>
+            </section>
+          )}
+
           {/* 하단 태그 */}
           <div className="pt-3 flex flex-wrap gap-2 border-t border-slate-100">
             {guide.keywords.map((kw) => (
