@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Metadata } from 'next';
+import { GUIDE_ARTICLES } from '@/data/guideContent';
 
 export const metadata: Metadata = {
   title: '60갑자 사주 오행과 영유아 기질 발달 가이드 | 아기속풀이 PRO',
@@ -65,6 +66,9 @@ export default function GuidePage() {
 
           {/* 섹션 2: 5대 오행 본성 카드 */}
           <section className="space-y-3">
+            <span className="text-[11px] font-black text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-100 inline-block">
+              양육 백서
+            </span>
             <h2 className="text-base sm:text-lg font-black text-slate-900">
               2. 5대 오행(五行) 본성과 아동 발달 행동 양상
             </h2>
@@ -124,6 +128,38 @@ export default function GuidePage() {
                 </p>
                 <span className="text-[11px] font-bold text-slate-400 group-hover:text-slate-700 transition-colors">기질 백서 자세히 보기 →</span>
               </Link>
+            </div>
+          </section>
+
+          {/* 섹션 2-1: 육아 가이드 아티클 목록 */}
+          <section className="space-y-3">
+            <span className="text-[11px] font-black text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-100 inline-block">
+              육아 가이드
+            </span>
+            <h2 className="text-base sm:text-lg font-black text-slate-900">
+              육아 가이드 아티클: 수면·발달·기질·이름·부부 육아까지
+            </h2>
+            <p className="text-slate-600 text-xs sm:text-sm">
+              오행 백서와 별도로, 육아 현장에서 바로 써먹을 수 있는 주제별 가이드를 모았어요. 각 아티클 끝에는 관련 기능을 바로 써볼 수 있는 링크가 있어요.
+            </p>
+
+            <div className="space-y-3 pt-1">
+              {Object.values(GUIDE_ARTICLES).map((article) => (
+                <Link
+                  key={article.slug}
+                  href={`/guide/${article.slug}`}
+                  className="block p-4 bg-slate-50 rounded-2xl border border-slate-200/90 space-y-1.5 hover:border-slate-400 hover:bg-slate-100/60 transition-colors group"
+                >
+                  <h3 className="font-black text-slate-900 text-sm flex items-center gap-1.5">
+                    <span>{article.icon}</span>
+                    {article.title}
+                  </h3>
+                  <p className="text-slate-600 text-[11px] sm:text-xs">
+                    {article.subTitle}
+                  </p>
+                  <span className="text-[11px] font-bold text-slate-400 group-hover:text-slate-700 transition-colors">아티클 읽으러 가기 →</span>
+                </Link>
+              ))}
             </div>
           </section>
 
