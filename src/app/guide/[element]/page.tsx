@@ -115,6 +115,30 @@ export default async function GuidePage({ params }: Props) {
             </p>
           </section>
 
+          {/* 섹션 5: 월령별 체크포인트 */}
+          {guide.monthlyCheckpoints && (
+            <section className="space-y-2.5">
+              <h2 className="text-base sm:text-lg font-black text-slate-900">
+                5. 월령별 체크포인트
+              </h2>
+              <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-normal break-keep bg-slate-50/80 p-5 rounded-2xl border border-slate-100">
+                {guide.monthlyCheckpoints}
+              </p>
+            </section>
+          )}
+
+          {/* 섹션 6: 자주 묻는 질문 */}
+          {guide.faq && (
+            <section className="space-y-2.5">
+              <h2 className="text-base sm:text-lg font-black text-slate-900">
+                6. 자주 묻는 질문
+              </h2>
+              <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-normal break-keep bg-slate-50/80 p-5 rounded-2xl border border-slate-100">
+                {guide.faq}
+              </p>
+            </section>
+          )}
+
           {/* 하단 태그 */}
           <div className="pt-3 flex flex-wrap gap-2 border-t border-slate-100">
             {guide.keywords.map((kw) => (
